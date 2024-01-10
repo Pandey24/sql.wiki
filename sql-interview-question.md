@@ -48,5 +48,63 @@ WHERE Salary NOT IN (
 ORDER BY Salary DESC;
 
 ```
+### Find and delete duplicate records
+
+```sql
+-- Create the  table
+CREATE TABLE student (
+    ID INT PRIMARY KEY,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    Gender CHAR(1)
+);
+
+-- Insert some sample data with duplicates
+INSERT INTO student VALUES
+(1, 'John', 'Doe', 'M'),
+(2, 'Jane', 'Smith', 'F'),
+(3, 'Bob', 'Johnson', 'M'),
+(4, 'Alice', 'Williams', 'F'),
+(5, 'John', 'Doe', 'M'),  -- Duplicate
+(6, 'Jane', 'Smith', 'F'); -- Duplicate
+
+```
+* use a common table expression (CTE) 
+```sql
+--Find
+select * from (
+select ID,FirstName,LastName,Gender, row_number() over(partition by FirstName,LastName,Gender order by ID ) row 
+from student
+) cte where row > 1
+
+with stdcte as (
+select ID,FirstName,LastName,Gender, row_number() over(partition by FirstName,LastName,Gender order by ID ) row 
+from student
+) 
+select * from stdcte where row > 1
+--delete from stdcte where row > 1
+```
+
+### Reverse the gender
+using case
+```sql
+--select Firstname,case when gender='F' then 'M' else 'F' end from student
+
+update Student set gender= case when gender='F' then 'M' else 'F' end
+```
+
+### Reverse the gender
+
+```sql
+```
+
+### Reverse the gender
+
+```sql
+```
+
+
+
+
 
 
