@@ -93,11 +93,52 @@ using case
 update Student set gender= case when gender='F' then 'M' else 'F' end
 ```
 
-### Reverse the gender
+### Ranking function 
 
 ```sql
-```
+CREATE TABLE scores (
+    student_name VARCHAR(50),
+    score INT
+);
 
+INSERT INTO scores VALUES ('Alice', 90);
+INSERT INTO scores VALUES ('Bob', 85);
+INSERT INTO scores VALUES ('Charlie', 90);
+INSERT INTO scores VALUES ('David', 92);
+INSERT INTO scores VALUES ('Eva', 85);
+
+```
+#### ROW_NUMBER():
+Assigns a unique number to each row within a partition of a result set.
+```sql
+SELECT
+    student_name,
+    score,
+    ROW_NUMBER() OVER (ORDER BY score DESC) AS row_number
+FROM
+    scores;
+
+```
+#### RANK():
+assign a unique rank to each distinct row within a partition of a result set.
+```sql
+SELECT
+    student_name,
+    score,
+    RANK() OVER (ORDER BY score DESC) AS rank
+FROM
+    scores;
+```
+#### DENSE_RANK():
+Similar to RANK(), but without gaps between the rank values. If two rows have the same values, they receive the same rank, and the next rank is skipped.
+```sql
+SELECT
+    student_name,
+    score,
+    DENSE_RANK() OVER (ORDER BY score DESC) AS rank
+FROM
+    scores;
+```
 ### Reverse the gender
 
 ```sql
