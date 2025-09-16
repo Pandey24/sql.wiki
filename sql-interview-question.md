@@ -21,6 +21,20 @@ INSERT INTO employee (employee_id, employee_name, salary) VALUES
     (9, 'David Lee', 62000.00),
     (10, 'Sophia White', 72000.00);
 
+-- Create Departments table
+CREATE TABLE Departments (
+    DeptId INT PRIMARY KEY,
+    DeptName VARCHAR(50)
+);
+
+-- Insert sample departments
+INSERT INTO Departments (DeptId, DeptName) VALUES
+(10, 'HR'),
+(20, 'Finance'),
+(30, 'IT'),
+(40, 'Sales'),
+(50, 'Marketing'); -- extra department with no employees yet
+
 ```
 * using limit and offset
 ```sql
@@ -31,10 +45,12 @@ limit 1 offset 2
 ```
 * using rank/windows function
 ```sql
-select * from(
-select employee_name,salary,dense_rank(order by salary desc) rank1
-from Employee
-) emp where rank=3
+--department wise (2nd largest)
+select * from (
+select e.EmpName, d.DeptName, row_number () over(partition by e.DeptId order by Salary desc) row
+  from Employees as e
+join departments d on e.DeptId=d.DeptId
+ )  where row=2
 ```
 *Using Subqueries:
 ```sql
