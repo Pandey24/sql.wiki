@@ -1,3 +1,82 @@
+### Update records when it have value in Store procedure
+
+```sql
+
+UPDATE Employees
+SET
+    Name = CASE WHEN @Name IS NOT NULL THEN @Name ELSE Name END,
+    Email = CASE WHEN @Email IS NOT NULL THEN @Email ELSE Email END,
+    Salary = CASE WHEN @Salary IS NOT NULL THEN @Salary ELSE Salary END,
+    DeptId = CASE WHEN @DeptId IS NOT NULL THEN @DeptId ELSE DeptId END
+WHERE EmpId = @EmpId;
+
+---or
+
+CREATE PROCEDURE UpdateEmployee
+(
+    @EmpId INT,
+    @Name NVARCHAR(100) = NULL,
+    @Email NVARCHAR(100) = NULL,
+    @Salary DECIMAL(10,2) = NULL,
+    @DeptId INT = NULL
+)
+AS
+BEGIN
+    UPDATE Employees
+    SET
+        Name = COALESCE(@Name, Name),
+        Email = COALESCE(@Email, Email),
+        Salary = COALESCE(@Salary, Salary),
+        DeptId = COALESCE(@DeptId, DeptId)
+    WHERE EmpId = @EmpId;
+END
+
+```
+
+### SQL Isolation lavel
+
+<html>
+<body>
+
+Isolation Level | Prevents Dirty Read | Prevents Non-repeatable Read | Prevents Phantom Read | Notes
+-- | -- | -- | -- | --
+Read Uncommitted | ❌ | ❌ | ❌ | Fastest, risky
+Read Committed (default) | ✅ | ❌ | ❌ | Default in SQL Server
+Repeatable Read | ✅ | ✅ | ❌ | Locks read rows
+Serializable | ✅ | ✅ | ✅ | Strictest, may block
+Snapshot | ✅ | ✅ | ✅ | No blocking, row-versioned
+
+
+</body>
+</html>
+
+Example
+-- Transaction 1
+SET TRANSACTION ISOLATION LEVEL SNAPSHOT;
+BEGIN TRAN
+SELECT * FROM Orders WHERE CustomerID = 1  -- Sees 5 orders
+-- Transaction 2 inserts a new order and commits
+SELECT * FROM Orders WHERE CustomerID = 1  -- Still sees 5 orders (snapshot)
+
+###  Handle Lists in Stored Procedures
+
+```sql
+CREATE TYPE IdList AS TABLE
+(
+    Id INT
+);
+
+CREATE PROCEDURE GetEmployeesByIds
+    @Ids IdList READONLY
+AS
+BEGIN
+    SELECT * 
+    FROM Employees
+    WHERE EmployeeID IN (SELECT Id FROM @Ids);
+END
+
+```
+
 ### How to get second/third/nth no highest salary of a employee
 https://www.programiz.com/sql/online-compiler/
 ```sql
@@ -7,6 +86,16 @@ CREATE TABLE employee (
     employee_name VARCHAR(50),
     salary DECIMAL(10, 2)
 );
+
+-- call sql
+DECLARE @myIds IdList;
+INSERT INTO @myIds VALUES (1), (3), (5);
+
+EXEC GetEmployeesByIds @myIds;
+
+2. Comma-Separated String (Quick & Dirty Way)
+  @IdList NVARCHAR(MAX)
+--calll EXEC GetEmployeesByIds '1,3,5';
 
 -- Insert 10 records into the employee table
 INSERT INTO employee (employee_id, employee_name, salary) VALUES
@@ -159,7 +248,12 @@ FROM
 
 ```sql
 ```
+## Difference between
 
+  * Indexes (cluster vs non-cluster)
+  * temp #temp vs ##temp vs table variable
+  * What are mazic tables (inserted & deleted)
+  * cte vs temp table
 
 
 
