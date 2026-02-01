@@ -90,24 +90,7 @@ SELECT * FROM Orders WHERE CustomerID = 1  -- Sees 5 orders
 -- Transaction 2 inserts a new order and commits
 SELECT * FROM Orders WHERE CustomerID = 1  -- Still sees 5 orders (snapshot)
 
-###  Handle Lists in Stored Procedures
 
-```sql
-CREATE TYPE IdList AS TABLE
-(
-    Id INT
-);
-
-CREATE PROCEDURE GetEmployeesByIds
-    @Ids IdList READONLY
-AS
-BEGIN
-    SELECT * 
-    FROM Employees
-    WHERE EmployeeID IN (SELECT Id FROM @Ids);
-END
-
-```
 </details>
 
 <details>
@@ -146,7 +129,8 @@ END
 
 ```
 </details>
-### How to get second/third/nth no highest salary of a employee
+<details>
+ <summary> <b>### How to get second/third/nth no highest salary of a employee</b>
 https://www.programiz.com/sql/online-compiler/
 ```sql
 -- Create the employee table
@@ -201,7 +185,13 @@ from Employee
 order by salary desc
 limit 1 offset 2
 ```
+</details>
+
+<details>
+ <summary> <b>
 * using rank/windows function
+
+</b> </summary>
 ```sql
 --department wise (2nd largest)
 select * from (
@@ -243,7 +233,13 @@ INSERT INTO student VALUES
 (6, 'Jane', 'Smith', 'F'); -- Duplicate
 
 ```
+</details>
+ </summary> 
+<details>
+ <summary> 
 * use a common table expression (CTE) 
+</b>
+ </summary> 
 ```sql
 --Find
 select * from (
@@ -258,7 +254,8 @@ from student
 select * from stdcte where row > 1
 --delete from stdcte where row > 1
 ```
-
+</details>
+ </summary> 
 ### Reverse the gender
 using case
 ```sql
