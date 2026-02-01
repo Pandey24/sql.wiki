@@ -1,40 +1,72 @@
-### Update records when it have value in Store procedure
-
-```sql
-
-UPDATE Employees
-SET
-    Name = CASE WHEN @Name IS NOT NULL THEN @Name ELSE Name END,
-    Email = CASE WHEN @Email IS NOT NULL THEN @Email ELSE Email END,
-    Salary = CASE WHEN @Salary IS NOT NULL THEN @Salary ELSE Salary END,
-    DeptId = CASE WHEN @DeptId IS NOT NULL THEN @DeptId ELSE DeptId END
-WHERE EmpId = @EmpId;
-
----or
-
-CREATE PROCEDURE UpdateEmployee
+<details>
+ <summary> <b> How to pass list in store procedure? </b> </summary>
+ * (i have to insert whole csv data, with columns condition)
+<html>
+<body>
+<p>In <strong>SQL Server</strong>, the <strong>correct &amp; scalable way</strong> to pass a list (or whole CSV rows) to a stored procedure is <strong>Table-Valued Parameters (TVP)</strong>.<br>This is exactly what interviewers expect 👍</p><hr><h2>✅ Best Approach: Table-Valued Parameter (TVP)</h2><h3>1️⃣ Create a User-Defined Table Type</h3><p>This defines the structure of your CSV data.</p><pre><code class="language-sql">CREATE TYPE CsvDataType AS TABLE
 (
-    @EmpId INT,
-    @Name NVARCHAR(100) = NULL,
-    @Email NVARCHAR(100) = NULL,
-    @Salary DECIMAL(10,2) = NULL,
-    @DeptId INT = NULL
+    Name NVARCHAR(100),
+    Age INT,
+    City NVARCHAR(100)
 )
+</code></pre><hr><h3>2️⃣ Create Stored Procedure</h3><p>You can apply <strong>column conditions</strong> inside the SP.</p><pre><code class="language-sql">CREATE PROCEDURE InsertCsvData
+    @CsvData CsvDataType READONLY
 AS
 BEGIN
-    UPDATE Employees
-    SET
-        Name = COALESCE(@Name, Name),
-        Email = COALESCE(@Email, Email),
-        Salary = COALESCE(@Salary, Salary),
-        DeptId = COALESCE(@DeptId, DeptId)
-    WHERE EmpId = @EmpId;
+    INSERT INTO Employee (Name, Age, City)
+    SELECT Name, Age, City
+    FROM @CsvData
+    WHERE Age &gt; 18   -- column condition
 END
+</code></pre><p>📌 <code inline="">READONLY</code> is <strong>mandatory</strong> for TVP.</p><hr><h3>3️⃣ Pass List from C# (.NET)</h3><p>Used when inserting <strong>whole CSV file data</strong>.</p><pre><code class="language-csharp">DataTable dt = new DataTable();
+dt.Columns.Add("Name", typeof(string));
+dt.Columns.Add("Age", typeof(int));
+dt.Columns.Add("City", typeof(string));
 
-```
+dt.Rows.Add("Rahul", 25, "Delhi");
+dt.Rows.Add("Amit", 17, "Indore"); // will be skipped
 
+SqlCommand cmd = new SqlCommand("InsertCsvData", con);
+cmd.CommandType = CommandType.StoredProcedure;
+
+SqlParameter param = cmd.Parameters.AddWithValue("@CsvData", dt);
+param.SqlDbType = SqlDbType.Structured;
+param.TypeName = "CsvDataType";
+
+cmd.ExecuteNonQuery();
+</code></pre><hr><h2>🔹 Why TVP is Best</h2><ul><li><p>✔ Fast (bulk insert)</p></li><li><p>✔ Secure (no SQL injection)</p></li><li><p>✔ Clean logic inside SP</p></li><li><p>✔ Ideal for CSV / Excel upload</p></li><li><p>✔ Interview-preferred answer</p></li></ul><hr><h2>❌ Alternatives (Not Recommended for CSV)</h2>
+Method | Why Not
+-- | --
+Comma separated string | Slow, parsing needed
+XML | Heavy & verbose
+JSON | Extra parsing
+Loop insert | Very slow
+
+<hr><h2>🧠 Interview One-Liner</h2><blockquote><p><em>To pass a list or CSV data to a stored procedure in SQL Server, we use Table-Valued Parameters (TVP), which allow bulk data insertion with conditions efficiently.</em></p></blockquote><p>If you want, I can also show:</p><ul><li><p>CSV → TVP mapping</p></li><li><p>JSON → SQL insert</p></li><li><p>BulkCopy vs TVP comparison</p></li></ul>
+</body>
+</html>
+
+<html>
+<body>
+
+Feature | Normal Table | Table Type (TVP)
+-- | -- | --
+Stores data permanently | ✅ Yes | ❌ No
+Has physical storage | ✅ Yes | ❌ No
+Used in SELECT / INSERT directly | ✅ Yes | ❌ No
+Can be passed to Stored Procedure | ❌ No | ✅ Yes
+Exists without procedure execution | ✅ Yes | ❌ No
+Acts like a variable | ❌ | ✅ Yes
+
+
+</body>
+</html>
+</details>
+
+<details>
+ <summary> <b>
 ### SQL Isolation lavel
-
+</b> </summary>
 <html>
 <body>
 
@@ -76,7 +108,44 @@ BEGIN
 END
 
 ```
+</details>
 
+<details>
+ <summary> <b> Update records when it have value in Store procedure </b></summary>
+
+```sql
+
+UPDATE Employees
+SET
+    Name = CASE WHEN @Name IS NOT NULL THEN @Name ELSE Name END,
+    Email = CASE WHEN @Email IS NOT NULL THEN @Email ELSE Email END,
+    Salary = CASE WHEN @Salary IS NOT NULL THEN @Salary ELSE Salary END,
+    DeptId = CASE WHEN @DeptId IS NOT NULL THEN @DeptId ELSE DeptId END
+WHERE EmpId = @EmpId;
+
+---or
+
+CREATE PROCEDURE UpdateEmployee
+(
+    @EmpId INT,
+    @Name NVARCHAR(100) = NULL,
+    @Email NVARCHAR(100) = NULL,
+    @Salary DECIMAL(10,2) = NULL,
+    @DeptId INT = NULL
+)
+AS
+BEGIN
+    UPDATE Employees
+    SET
+        Name = COALESCE(@Name, Name),
+        Email = COALESCE(@Email, Email),
+        Salary = COALESCE(@Salary, Salary),
+        DeptId = COALESCE(@DeptId, DeptId)
+    WHERE EmpId = @EmpId;
+END
+
+```
+</details>
 ### How to get second/third/nth no highest salary of a employee
 https://www.programiz.com/sql/online-compiler/
 ```sql
