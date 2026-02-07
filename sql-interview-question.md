@@ -90,7 +90,6 @@ SELECT * FROM Orders WHERE CustomerID = 1  -- Sees 5 orders
 -- Transaction 2 inserts a new order and commits
 SELECT * FROM Orders WHERE CustomerID = 1  -- Still sees 5 orders (snapshot)
 
-
 </details>
 
 <details>
@@ -129,69 +128,30 @@ END
 
 ```
 </details>
-<details>
- <summary> <b>### How to get second/third/nth no highest salary of a employee</b>
-https://www.programiz.com/sql/online-compiler/
-```sql
--- Create the employee table
-CREATE TABLE employee (
-    employee_id INT PRIMARY KEY,
-    employee_name VARCHAR(50),
-    salary DECIMAL(10, 2)
-);
-
--- call sql
-DECLARE @myIds IdList;
-INSERT INTO @myIds VALUES (1), (3), (5);
-
-EXEC GetEmployeesByIds @myIds;
-
-2. Comma-Separated String (Quick & Dirty Way)
-  @IdList NVARCHAR(MAX)
---calll EXEC GetEmployeesByIds '1,3,5';
-
--- Insert 10 records into the employee table
-INSERT INTO employee (employee_id, employee_name, salary) VALUES
-    (1, 'John Doe', 60000.00),
-    (2, 'Jane Smith', 70000.00),
-    (3, 'Bob Johnson', 55000.00),
-    (4, 'Alice Williams', 80000.00),
-    (5, 'Charlie Brown', 65000.00),
-    (6, 'Eva Davis', 75000.00),
-    (7, 'Frank Miller', 50000.00),
-    (8, 'Grace Wilson', 90000.00),
-    (9, 'David Lee', 62000.00),
-    (10, 'Sophia White', 72000.00);
-
--- Create Departments table
-CREATE TABLE Departments (
-    DeptId INT PRIMARY KEY,
-    DeptName VARCHAR(50)
-);
-
--- Insert sample departments
-INSERT INTO Departments (DeptId, DeptName) VALUES
-(10, 'HR'),
-(20, 'Finance'),
-(30, 'IT'),
-(40, 'Sales'),
-(50, 'Marketing'); -- extra department with no employees yet
-
-```
-* using limit and offset
-```sql
-select employee_name,salary
-from Employee
-order by salary desc
-limit 1 offset 2
-```
-</details>
 
 <details>
- <summary> <b>
-* using rank/windows function
+ <summary> <b>### How to get second/third/nth no highest salary of a employee</b></summary>
 
-</b> </summary>
+```sql
+* Best way
+SELECT Salary
+FROM (
+    SELECT Salary,
+           RANK() OVER (ORDER BY Salary DESC) AS rn
+    FROM Employee
+) t
+WHERE rn = @N;
+```
+* Using OFFSET FETCH (SQL Server 2012+)
+```sql
+SELECT Salary
+FROM Employee
+ORDER BY Salary DESC
+OFFSET @N-1 ROWS
+FETCH NEXT 1 ROW ONLY;
+
+```
+
 ```sql
 --department wise (2nd largest)
 select * from (
@@ -212,7 +172,12 @@ WHERE Salary NOT IN (
 ORDER BY Salary DESC;
 
 ```
+</details>
+
+<details>
+ <summary> <b>
 ### Find and delete duplicate records
+</b> </summary>
 
 ```sql
 -- Create the  table
@@ -235,11 +200,13 @@ INSERT INTO student VALUES
 ```
 </details>
  </summary> 
+
 <details>
- <summary> 
+ <summary> <b>
 * use a common table expression (CTE) 
 </b>
  </summary> 
+
 ```sql
 --Find
 select * from (
@@ -255,6 +222,11 @@ select * from stdcte where row > 1
 --delete from stdcte where row > 1
 ```
 </details>
+
+<details>
+ <summary> <b>
+* more ...
+</b>
  </summary> 
 ### Reverse the gender
 using case
@@ -310,10 +282,8 @@ SELECT
 FROM
     scores;
 ```
-### Reverse the gender
+</details>
 
-```sql
-```
 ## Difference between
 
   * Indexes (cluster vs non-cluster)
